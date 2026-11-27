@@ -82,6 +82,7 @@ import app.orchard.tv.ui.theme.LocalReducedMotion
 import app.orchard.tv.ui.home.TileFaces
 import app.orchard.tv.ui.theme.FontWarmup
 import app.orchard.tv.ui.theme.canvasDensity
+import app.orchard.tv.ui.components.TouchKeypad
 import app.orchard.tv.ui.components.UhdCanvas
 import app.orchard.tv.settings.AerialSettings
 import app.orchard.tv.settings.Restricted
@@ -395,6 +396,7 @@ class MainActivity : ComponentActivity() {
                             onDismiss = vm::dismissGuardStatusPrompt,
                         )
                     }
+                    TouchKeypad(onKey = ::sendRemoteKey)
                 }
             }
         }
@@ -971,6 +973,13 @@ class MainActivity : ComponentActivity() {
         vm.screensaverVisible = false
         idleHandler.removeCallbacks(releaseScreen)
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    /** Debug touch keypad: replay one D-pad/OK/Back press through the normal key path. */
+    private fun sendRemoteKey(keyCode: Int) {
+        val now = SystemClock.uptimeMillis()
+        dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
+        dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0))
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
