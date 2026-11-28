@@ -1955,7 +1955,7 @@ private fun QuizQuestionPage(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp, vertical = 16.dp),
+            .padding(horizontal = 28.dp, vertical = 12.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1964,12 +1964,12 @@ private fun QuizQuestionPage(
             Column(modifier = Modifier.weight(1f)) {
                 BasicText(
                     stringResource(R.string.policy_quiz_challenge_kicker),
-                    style = Type.Caption.copy(color = Palette.SecondaryLabel),
+                    style = textMetrics.kicker.copy(color = Palette.SecondaryLabel),
                 )
                 Spacer(Modifier.height(2.dp))
                 BasicText(
                     stringResource(R.string.policy_quiz_progress, questionNumber, total),
-                    style = Type.Headline,
+                    style = textMetrics.progress,
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
@@ -1999,7 +1999,7 @@ private fun QuizQuestionPage(
                             durationText(rewardSeconds),
                         )
                     },
-                    style = Type.Caption.copy(
+                    style = textMetrics.caption.copy(
                         color = Palette.SecondaryLabel,
                         textAlign = TextAlign.End,
                     ),
@@ -2008,9 +2008,9 @@ private fun QuizQuestionPage(
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         QuizFormatBanner(multiple = item.isMultipleChoice)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         QuizQuestionBodyRouter(
             item = item,
             submitting = submitting,
@@ -2033,7 +2033,7 @@ private fun QuizQuestionPage(
             },
             modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -2044,7 +2044,7 @@ private fun QuizQuestionPage(
                     needsSelection -> stringResource(R.string.policy_quiz_select_at_least_one)
                     else -> stringResource(R.string.policy_quiz_question_scroll_hint)
                 },
-                style = Type.Caption.copy(
+                style = textMetrics.hint.copy(
                     color = if (error || needsSelection) {
                         Palette.Orange
                     } else {
@@ -2068,6 +2068,7 @@ private fun QuizQuestionPage(
                     focusRequester = confirmFocus,
                     enabled = !submitting,
                     primary = true,
+                    labelStyle = textMetrics.button,
                     onKey = linearDpadFocus(
                         previous = optionFocuses.lastOrNull() ?: promptFocus,
                         next = exitFocus,
@@ -2084,6 +2085,7 @@ private fun QuizQuestionPage(
                 width = 160.dp,
                 focusRequester = exitFocus,
                 enabled = !submitting,
+                labelStyle = textMetrics.button,
                 // The exit button is the end of the chain: Up/Left goes back to
                 // the answers (or confirmation), Down/Right stays here.
                 onKey = linearDpadFocus(
@@ -2105,13 +2107,14 @@ private fun QuizQuestionPage(
  */
 @Composable
 private fun QuizFormatBanner(multiple: Boolean) {
+    val textMetrics = LocalQuizTextMetrics.current
     val accent = if (multiple) Palette.Orange else Palette.Green
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
             .background(accent.copy(alpha = 0.16f))
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -2128,7 +2131,7 @@ private fun QuizFormatBanner(multiple: Boolean) {
                         R.string.policy_quiz_format_single
                     },
                 ),
-                style = Type.Caption.copy(
+                style = textMetrics.banner.copy(
                     color = Palette.OnFocus,
                     fontWeight = FontWeight.W700,
                 ),
@@ -2143,7 +2146,7 @@ private fun QuizFormatBanner(multiple: Boolean) {
                     R.string.policy_quiz_single_hint
                 },
             ),
-            style = Type.Caption.copy(color = Palette.Label),
+            style = textMetrics.banner.copy(color = Palette.Label),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -2840,19 +2843,19 @@ private fun QuizFeedbackPage(
             Column(modifier = Modifier.weight(1f)) {
                 BasicText(
                     stringResource(R.string.policy_quiz_progress, questionNumber, total),
-                    style = Type.Caption.copy(color = Palette.SecondaryLabel),
+                    style = textMetrics.caption.copy(color = Palette.SecondaryLabel),
                 )
                 Spacer(Modifier.height(2.dp))
                 BasicText(
                     title,
-                    style = Type.Title.copy(
+                    style = textMetrics.feedbackTitle.copy(
                         color = if (correct) QuizGold else QuizLoss,
                     ),
                 )
                 Spacer(Modifier.height(2.dp))
                 BasicText(
                     body,
-                    style = Type.Caption.copy(color = Palette.SecondaryLabel),
+                    style = textMetrics.feedbackBody.copy(color = Palette.SecondaryLabel),
                 )
             }
             if (correct) {
@@ -2861,7 +2864,7 @@ private fun QuizFeedbackPage(
                         R.string.policy_quiz_feedback_points_duration,
                         durationText(rewardSeconds),
                     ),
-                    style = Type.Title.copy(color = QuizGold),
+                    style = textMetrics.feedbackTitle.copy(color = QuizGold),
                 )
             } else if (penaltySeconds != null) {
                 BasicText(
@@ -2873,7 +2876,7 @@ private fun QuizFeedbackPage(
                     } else {
                         stringResource(R.string.policy_quiz_feedback_no_penalty)
                     },
-                    style = Type.Title.copy(
+                    style = textMetrics.feedbackTitle.copy(
                         color = if (penaltySeconds > 0) QuizLoss else Palette.SecondaryLabel,
                     ),
                 )
@@ -3005,7 +3008,7 @@ private fun QuizFeedbackPage(
                 } else {
                     stringResource(R.string.policy_quiz_feedback_scroll_hint)
                 },
-                style = Type.Caption.copy(
+                style = textMetrics.hint.copy(
                     color = if (error) Palette.Orange else Palette.SecondaryLabel,
                 ),
                 modifier = Modifier.weight(1f),
@@ -3027,6 +3030,7 @@ private fun QuizFeedbackPage(
                 focusRequester = continueFocus,
                 primary = true,
                 enabled = !busy && holdRemaining == 0,
+                labelStyle = textMetrics.button,
                 // Up/Left returns to the explanation; Down/Right stays on the
                 // only button instead of searching the page for another one.
                 onKey = linearDpadFocus(previous = bodyFocus),
@@ -3052,10 +3056,11 @@ private fun remainingHoldSeconds(
 
 @Composable
 private fun FeedbackSection(label: String, content: @Composable () -> Unit) {
+    val textMetrics = LocalQuizTextMetrics.current
     Column(modifier = Modifier.fillMaxWidth()) {
         BasicText(
             label,
-            style = Type.Caption.copy(color = Palette.SecondaryLabel),
+            style = textMetrics.section.copy(color = Palette.SecondaryLabel),
         )
         Spacer(Modifier.height(3.dp))
         content()

@@ -41,3 +41,43 @@ internal fun linearDpadFocus(
         else -> false
     }
 }
+
+/**
+ * Two-column answer grid. Left/Right stay inside a row, Up/Down jump by one
+ * row, and the prompt / confirm button close the ends so focus cannot wander.
+ */
+internal fun gridDpadFocus(
+    index: Int,
+    columns: Int,
+    count: Int,
+    focuses: List<FocusRequester>,
+    above: FocusRequester? = null,
+    below: FocusRequester? = null,
+): (KeyEvent) -> Boolean = { event ->
+    if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) {
+        val column = index % columns
+        val target = when (event.nativeKeyEvent.keyCode) {
+            NativeKeyEvent.KEYCODE_DPAD_LEFT ->
+                if (column > 0) focuses.getOrNull(index - 1) else null
+            NativeKeyEvent.KEYCODE_DPAD_RIGHT ->
+                if (column < columns - 1 && index + 1 < count) {
+                    focuses.getOrNull(index + 1)
+                } else {
+                    null
+                }
+            NativeKeyEvent.KEYCODE_DPAD_UP ->
+                focuses.getOrNull(index - columns) ?: above
+            NativeKeyEvent.KEYCODE_DPAD_DOWN ->
+                focuses.getOrNull(index + columns) ?: below
+            else -> null
+        }
+        target?.let { runCatching { it.requestFocus() } }
+    }
+    when (event.nativeKeyEvent.keyCode) {
+        NativeKeyEvent.KEYCODE_DPAD_LEFT,
+        NativeKeyEvent.KEYCODE_DPAD_RIGHT,
+        NativeKeyEvent.KEYCODE_DPAD_UP,
+        NativeKeyEvent.KEYCODE_DPAD_DOWN -> true
+        else -> false
+    }
+}

@@ -116,9 +116,9 @@ private fun QuizChoiceQuestionBody(
             onPromptFocusChanged = { promptFocused = it },
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 190.dp),
+                .heightIn(max = 180.dp),
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
         Row(
             modifier = Modifier
                 .weight(1f)
@@ -131,6 +131,7 @@ private fun QuizChoiceQuestionBody(
                     .fillMaxHeight()
                     .quizScrollBar(optionsScroll, false),
             ) {
+                val columns = if (hasVisual) 1 else 2
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -139,27 +140,47 @@ private fun QuizChoiceQuestionBody(
                         .padding(end = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    item.options.forEachIndexed { index, option ->
-                        QuizOptionButton(
-                            label = optionLabel(index) + "  " + option,
-                            onClick = { onOptionClick(index) },
-                            focusRequester = optionFocuses[index],
-                            enabled = !submitting,
-                            selected = index in selectedIndices,
-                            multiple = item.isMultipleChoice,
-                            // Up/Left and Down/Right both walk the answer list.
-                            // The first answer returns to the prompt; the last
-                            // hands over to confirmation (multiple) or exit
-                            // (single).
-                            onKey = linearDpadFocus(
-                                previous = if (index == 0) promptFocus else optionFocuses[index - 1],
-                                next = if (index == item.options.lastIndex) {
-                                    lastFocus
-                                } else {
-                                    optionFocuses[index + 1]
-                                },
-                            ),
-                        )
+                    item.options.indices.chunked(columns).forEach { rowIndices ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            rowIndices.forEach { index ->
+                                Box(modifier = Modifier.weight(1f)) {
+                                    QuizOptionButton(
+                                        label = optionLabel(index) + "  " + item.options[index],
+                                        onClick = { onOptionClick(index) },
+                                        focusRequester = optionFocuses[index],
+                                        enabled = !submitting,
+                                        selected = index in selectedIndices,
+                                        multiple = item.isMultipleChoice,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        onKey = if (hasVisual) {
+                                            linearDpadFocus(
+                                                previous = if (index == 0) promptFocus else optionFocuses[index - 1],
+                                                next = if (index == item.options.lastIndex) {
+                                                    lastFocus
+                                                } else {
+                                                    optionFocuses[index + 1]
+                                                },
+                                            )
+                                        } else {
+                                            gridDpadFocus(
+                                                index = index,
+                                                columns = columns,
+                                                count = item.options.size,
+                                                focuses = optionFocuses,
+                                                above = promptFocus,
+                                                below = lastFocus,
+                                            )
+                                        },
+                                    )
+                                }
+                            }
+                            repeat(columns - rowIndices.size) {
+                                Spacer(Modifier.weight(1f))
+                            }
+                        }
                     }
                 }
             }
@@ -264,7 +285,7 @@ private fun QuizPromptCard(
                 .focusable()
                 .quizScrollBar(promptScroll, promptFocused)
                 .verticalScroll(promptScroll)
-                .padding(start = 18.dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
+                .padding(start = 18.dp, end = 24.dp, top = 10.dp, bottom = 10.dp),
         ) {
             BasicText(
                 item.prompt,
