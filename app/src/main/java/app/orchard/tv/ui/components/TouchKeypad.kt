@@ -62,8 +62,21 @@ fun TouchKeypad(
         Column(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(
+                start = 16.dp,
+                end = 16.dp,
+                top = 16.dp,
+                // Keep the open pad above the answer/exit row so it cannot cover
+                // the page buttons on a phone.
+                bottom = if (open) 88.dp else 16.dp,
+            ),
         ) {
+            TouchKey(
+                if (open) "收起" else "遥控",
+                { open = !open },
+                width = 64.dp,
+                height = 34.dp,
+            )
             if (open) {
                 Box(
                     modifier = Modifier
@@ -92,12 +105,6 @@ fun TouchKeypad(
                     }
                 }
             }
-            TouchKey(
-                if (open) "收起" else "遥控",
-                { open = !open },
-                width = 64.dp,
-                height = 34.dp,
-            )
         }
     }
 }
