@@ -7,7 +7,7 @@ on:
       - feat/ebbinghaus-quiz
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -49,3 +49,16 @@ jobs:
           name: PlanYourTV-quiz-ebbinghaus-release
           path: app/build/outputs/apk/standard/release/*.apk
           if-no-files-found: error
+
+      - name: Publish APK asset for download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="quiz-ebbinghaus-$(date +%Y%m%d-%H%M%S)"
+          APK=$(ls app/build/outputs/apk/standard/release/*.apk | head -1)
+          gh release create "$TAG" "$APK#PlanYourTV-ebbinghaus-release.apk" \
+            --repo "${{ github.repository }}" \
+            --title "PlanYourTV 艾宾浩斯答题 $TAG" \
+            --notes "答题逻辑改为艾宾浩斯间隔复习；打包含 review_stage/due_at 数据库迁移。" \
+            --prerelease
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_OUTPUT"
