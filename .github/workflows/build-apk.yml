@@ -1,7 +1,10 @@
-name: Build debug APK
+name: Build quiz APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feat/ebbinghaus-quiz
 
 permissions:
   contents: read
@@ -12,6 +15,12 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      - name: Apply Ebbinghaus quiz patch
+        run: |
+          curl -fsSL -o /tmp/ebbinghaus-src.zip https://aka.doubaocdn.com/s/kh77Uu7LF3
+          unzip -o /tmp/ebbinghaus-src.zip -d .
+          sed -i 's/val productRevision = 2/val productRevision = 3/' app/build.gradle.kts || true
 
       - uses: actions/setup-java@v4
         with:
@@ -28,15 +37,15 @@ jobs:
           yes | sdkmanager --licenses >/dev/null
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0"
 
-      - name: Assemble debug APK
+      - name: Assemble release APK
         env:
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=512m"
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleStandardDebug --no-daemon --stacktrace
+          ./gradlew :app:assembleStandardRelease --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PlanYourTV-quiztext-debug
-          path: app/build/outputs/apk/standard/debug/*.apk
+          name: PlanYourTV-quiz-ebbinghaus-release
+          path: app/build/outputs/apk/standard/release/*.apk
           if-no-files-found: error
